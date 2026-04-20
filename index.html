@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A History of Christianity in Britain — Quiz Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --parchment: #f5eedc;
+    --parchment-dark: #e8dfc4;
+    --ink: #1a1208;
+    --ink-faded: #4a3c2a;
+    --crimson: #8b1a1a;
+    --gold: #c9900c;
+    --gold-light: #e8c54a;
+    --blue-illuminated: #1a3a6b;
+    --green-illuminated: #1e5c2e;
+    --divider: #b8a070;
+    --correct: #1e5c2e;
+    --wrong: #7a1a1a;
+  }
+
+  body {
+    background-color: var(--parchment);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  .manuscript-border { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+  /* ── SCORE TRACKER ── */
+  .score-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--ink);
+    color: var(--gold-light);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.35);
+  }
+  .score-bar .score-label { font-style: italic; opacity: 0.8; font-size: 0.85rem; }
+  .score-tally { font-size: 1.3rem; font-weight: 700; }
+  .score-tally span { color: #fff; }
+  .progress-wrap { flex: 1; margin: 0 20px; height: 6px; background: rgba(255,255,255,0.15); border-radius: 3px; }
+  .progress-fill { height: 100%; background: var(--gold); border-radius: 3px; transition: width 0.4s ease; width: 0%; }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 50px 40px 36px;
+    border-bottom: 3px double var(--divider);
+  }
+  .header::before { content: '✝'; display: block; font-size: 2.5rem; color: var(--crimson); margin-bottom: 14px; }
+  .header-subtitle { font-style: italic; font-size: 1rem; color: var(--ink-faded); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  .header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 900; color: var(--ink); line-height: 1.1; margin-bottom: 14px; }
+  .header h1 em { color: var(--crimson); font-style: italic; }
+  .header-desc { font-size: 0.98rem; color: var(--ink-faded); max-width: 540px; margin: 0 auto; font-style: italic; }
+  .quiz-badge {
+    display: inline-block;
+    margin-top: 16px;
+    background: var(--crimson);
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 2px;
+  }
+
+  /* ── ERAS ── */
+  .era { margin: 0; padding: 0; }
+  .era-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 32px 0 16px;
+  }
+  .era-ornament { width: 42px; height: 42px; border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--gold); flex-shrink: 0; background: var(--parchment-dark); }
+  .era-title { font-family: 'Playfair Display', serif; font-size: 1.45rem; font-weight: 700; color: var(--blue-illuminated); }
+  .era-dates { font-style: italic; font-size: 0.92rem; color: var(--ink-faded); margin-left: auto; white-space: nowrap; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 32px; border-left: 2px solid var(--divider); margin-left: 22px; padding-bottom: 8px; }
+  .event { position: relative; margin-bottom: 28px; }
+  .event::before { content: ''; position: absolute; left: -39px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: 2px solid var(--parchment); box-shadow: 0 0 0 2px var(--gold); }
+  .event.major::before { background: var(--crimson); box-shadow: 0 0 0 2px var(--crimson); width: 18px; height: 18px; left: -41px; top: 6px; }
+  .event-year { font-family: 'Playfair Display', serif; font-size: 0.8rem; font-weight: 700; color: var(--crimson); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2px; }
+  .event-title { font-family: 'Playfair Display', serif; font-size: 1.08rem; font-weight: 700; color: var(--ink); margin-bottom: 4px; line-height: 1.3; }
+  .event.major .event-title { font-size: 1.22rem; color: var(--blue-illuminated); }
+  .event-desc { font-size: 0.95rem; color: var(--ink-faded); line-height: 1.65; max-width: 680px; }
+  .event-players { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .player-tag { font-size: 0.8rem; font-style: italic; padding: 2px 9px; border: 1px solid var(--divider); border-radius: 2px; color: var(--ink-faded); background: rgba(200,180,120,0.15); }
+
+  /* ── QUIZ CARD ── */
+  .quiz-card {
+    margin: 14px 0 6px 0;
+    border: 1.5px solid var(--gold);
+    border-radius: 4px;
+    background: rgba(201,144,12,0.07);
+    padding: 14px 16px 12px;
+    max-width: 660px;
+    transition: border-color 0.3s;
+  }
+  .quiz-card.answered-correct { border-color: var(--correct); background: rgba(30,92,46,0.07); }
+  .quiz-card.answered-wrong   { border-color: var(--wrong);   background: rgba(122,26,26,0.07); }
+
+  .quiz-meta {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .quiz-meta::before { content: '?'; width: 18px; height: 18px; border: 1.5px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+  .quiz-q { font-family: 'EB Garamond', serif; font-size: 0.97rem; color: var(--ink); margin-bottom: 10px; font-weight: 500; }
+  .quiz-options { display: flex; flex-direction: column; gap: 6px; }
+
+  .quiz-opt {
+    background: rgba(245,238,220,0.8);
+    border: 1px solid var(--divider);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    font-family: 'EB Garamond', serif;
+    color: var(--ink-faded);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { background: var(--parchment-dark); border-color: var(--gold); color: var(--ink); }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-opt.correct { background: rgba(30,92,46,0.15); border-color: var(--correct); color: var(--correct); font-weight: 500; }
+  .quiz-opt.wrong   { background: rgba(122,26,26,0.12); border-color: var(--wrong);   color: var(--wrong); text-decoration: line-through; }
+
+  .quiz-feedback {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--ink-faded);
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { color: var(--correct); }
+  .quiz-feedback.no { color: var(--wrong); }
+
+  /* ── ERA BACKGROUND ── */
+  .era-bg {
+    font-family: 'EB Garamond', serif;
+    font-size: 0.97rem;
+    color: var(--ink-faded);
+    line-height: 1.75;
+    font-style: italic;
+    border-left: 3px solid var(--gold);
+    padding: 10px 16px;
+    margin: 0 0 18px 22px;
+    background: rgba(201,144,12,0.06);
+    border-radius: 0 3px 3px 0;
+    max-width: 680px;
+  }
+  .era-bg strong {
+    font-style: normal;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ── DIVIDERS / FOOTER ── */
+  .section-rule { border: none; border-top: 1px solid var(--divider); margin: 6px 0; }
+  .footer { text-align: center; padding: 40px 20px 60px; border-top: 3px double var(--divider); margin-top: 20px; color: var(--ink-faded); font-style: italic; font-size: 0.9rem; }
+  .footer-cross { font-size: 1.8rem; color: var(--divider); display: block; margin-bottom: 10px; }
+
+  @media (max-width: 600px) {
+    .era-dates { display: none; }
+    .header { padding: 36px 12px 28px; }
+    .timeline { padding-left: 18px; }
+    .event::before { left: -25px; }
+    .event.major::before { left: -27px; }
+    .score-bar { padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCORE BAR -->
+<div class="score-bar">
+  <div>
+    <div class="score-label">Quiz Score</div>
+    <div class="score-tally"><span id="scoreNum">0</span> / <span id="totalNum">15</span></div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+  <div style="text-align:right;">
+    <div class="score-label">Answered</div>
+    <div class="score-tally"><span id="answeredNum">0</span> / 15</div>
+  </div>
+</div>
+
+<div class="manuscript-border">
+  <header class="header">
+    <p class="header-subtitle">A Chronicle of Faith</p>
+    <h1>Christianity in <em>Britain</em></h1>
+    <p class="header-desc">Two thousand years of faith, schism, saints, and reformation — now with an interactive quiz drawn from your study sheet</p>
+    <span class="quiz-badge">✦ 15 Questions Embedded ✦</span>
+  </header>
+
+  <!-- ══ ERA I ══ -->
+  <section class="era">
+    <div class="era-header">
+      <div class="era-ornament">✦</div>
+      <span class="era-title">I. Roman & Early Christian Britain</span>
+      <span class="era-dates">c. 50–410 AD</span>
+    </div>
+    <div class="era-bg">
+      Britain in this period is a Roman province — <strong>Britannia</strong> — governed from London, garrisoned by legions, and connected to the empire's roads and trade routes. It is along these very networks that the new faith travels. Christianity arrives not through organised mission but quietly, carried by soldiers, slaves, and merchants. The island is still largely Celtic and pagan, dotted with Druid sacred sites, but Roman towns like York, Colchester, and London become the first homes of British Christianity. By the late 2nd century small Christian communities exist, though they risk persecution until Constantine's dramatic reversal of imperial policy in 313 AD.
+    </div>
+    <div class="timeline">
+
+      <div class="event major">
+        <div class="event-year">c. 50–200 AD</div>
+        <div class="event-title">First Christians in Roman Britain</div>
+        <div class="event-desc">Christianity arrives via Roman soldiers, merchants, and slaves — spreading through legionary towns like London, York, and Colchester.</div>
+        <!-- Q1 -->
+        <div class="quiz-card" id="qc1">
+          <div class="quiz-meta">Question 1</div>
+          <div class="quiz-q">Christianity is believed to have first arrived in Britain during which period?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,1,'A')">A. Anglo-Saxon period</button>
+            <button class="quiz-opt" onclick="answer(this,1,'B')">B. Roman occupation</button>
+            <button class="quiz-opt" onclick="answer(this,1,'C')">C. Viking Age</button>
+            <button class="quiz-opt" onclick="answer(this,1,'D')">D. Norman Conquest</button>
+          </div>
+          <div class="quiz-feedback" id="qf1"></div>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">c. 208 AD</div>
+        <div class="event-title">St Alban — First British Martyr</div>
+        <div class="event-desc">Alban, a Roman soldier, shelters a Christian priest and converts, then gives his life rather than betray him. He becomes Britain's proto-martyr.</div>
+        <div class="event-players"><span class="player-tag">St Alban</span></div>
+        <!-- Q2 -->
+        <div class="quiz-card" id="qc2">
+          <div class="quiz-meta">Question 2</div>
+          <div class="quiz-q">Who is traditionally considered the first Christian martyr in Britain?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,2,'A')">A. St Augustine of Canterbury</button>
+            <button class="quiz-opt" onclick="answer(this,2,'B')">B. St Alban</button>
+            <button class="quiz-opt" onclick="answer(this,2,'C')">C. St Patrick</button>
+            <button class="quiz-opt" onclick="answer(this,2,'D')">D. St Columba</button>
+          </div>
+          <div class="quiz-feedback" id="qf2"></div>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">313 AD</div>
+        <div class="event-title">Edict of Milan — Christianity Legalised</div>
+        <div class="event-desc">Emperor Constantine (born in York) issues the Edict of Milan, granting religious tolerance. British bishops attend the Council of Arles the following year.</div>
+        <div class="event-players"><span class="player-tag">Emperor Constantine</span></div>
+        <!-- Q3 -->
+        <div class="quiz-card" id="qc3">
+          <div class="quiz-meta">Question 3</div>
+          <div class="quiz-q">Which Roman emperor legalised Christianity, influencing Britain as part of the Roman Empire?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,3,'A')">A. Nero</button>
+            <button class="quiz-opt" onclick="answer(this,3,'B')">B. Constantine the Great</button>
+            <button class="quiz-opt" onclick="answer(this,3,'C')">C. Augustus</button>
+            <button class="quiz-opt" onclick="answer(this,3,'D')">D. Hadrian</button>
+          </div>
+          <div class="quiz-feedback" id="qf3"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+  <hr class="section-rule">
+
+  <!-- ══ ERA II ══ -->
+  <section class="era">
+    <div class="era-header">
+      <div class="era-ornament">☩</div>
+      <span class="era-title">II. Celtic & Anglo-Saxon Christianity</span>
+      <span class="era-dates">410–1066</span>
+    </div>
+    <div class="era-bg">
+      When Rome withdraws its legions in 410 AD, Britain fractures into competing kingdoms. The Anglo-Saxon migrants who settle from Germany and Denmark bring their own pagan gods — but Christianity survives in the Celtic west (Wales, Cornwall, Ireland, Scotland). Two great missionary movements then re-evangelise the island from opposite directions: the <strong>Celtic tradition</strong> spreading south from Iona and Lindisfarne, and the <strong>Roman mission</strong> pushing north from Canterbury. Their eventual meeting at the Synod of Whitby (664 AD) is a defining moment — the English church chooses Rome, setting its course for the next nine centuries. The monasteries of this era become islands of literacy and learning in a turbulent world, producing masterpieces like the Lindisfarne Gospels and Bede's history.
+    </div>
+    <div class="timeline">
+
+      <div class="event major">
+        <div class="event-year">597 AD</div>
+        <div class="event-title">Augustine's Mission — Canterbury Founded</div>
+        <div class="event-desc">Pope Gregory the Great sends Augustine of Canterbury to evangelise the Anglo-Saxons. King Æthelberht of Kent converts; Canterbury becomes the mother church of English Christianity.</div>
+        <div class="event-players"><span class="player-tag">St Augustine of Canterbury</span><span class="player-tag">Pope Gregory I</span><span class="player-tag">King Æthelberht</span></div>
+        <!-- Q4 -->
+        <div class="quiz-card" id="qc4">
+          <div class="quiz-meta">Question 4</div>
+          <div class="quiz-q">The mission of St Augustine of Canterbury in 597 AD was sent by which Pope?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,4,'A')">A. Pope Gregory I</button>
+            <button class="quiz-opt" onclick="answer(this,4,'B')">B. Pope Leo I</button>
+            <button class="quiz-opt" onclick="answer(this,4,'C')">C. Pope Urban II</button>
+            <button class="quiz-opt" onclick="answer(this,4,'D')">D. Pope Innocent III</button>
+          </div>
+          <div class="quiz-feedback" id="qf4"></div>
+        </div>
+        <!-- Q5 -->
+        <div class="quiz-card" id="qc5">
+          <div class="quiz-meta">Question 5</div>
+          <div class="quiz-q">Which Anglo-Saxon king converted to Christianity following Augustine's mission?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,5,'A')">A. King Alfred the Great</button>
+            <button class="quiz-opt" onclick="answer(this,5,'B')">B. King Æthelberht of Kent</button>
+            <button class="quiz-opt" onclick="answer(this,5,'C')">C. King Harold Godwinson</button>
+            <button class="quiz-opt" onclick="answer(this,5,'D')">D. King Canute</button>
+          </div>
+          <div class="quiz-feedback" id="qf5"></div>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">664 AD</div>
+        <div class="event-title">Synod of Whitby</div>
+        <div class="event-desc">A decisive council at Whitby Abbey settles the dispute between Celtic and Roman traditions — chiefly over the calculation of Easter. King Oswiu rules in favour of Rome.</div>
+        <div class="event-players"><span class="player-tag">King Oswiu</span><span class="player-tag">Abbess Hilda</span><span class="player-tag">Bishop Wilfrid</span></div>
+        <!-- Q6 -->
+        <div class="quiz-card" id="qc6">
+          <div class="quiz-meta">Question 6</div>
+          <div class="quiz-q">The Synod of Whitby (664 AD) decided what key issue?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,6,'A')">A. Translation of the Bible into English</button>
+            <button class="quiz-opt" onclick="answer(this,6,'B')">B. Authority of the Pope vs local customs</button>
+            <button class="quiz-opt" onclick="answer(this,6,'C')">C. The date of Easter</button>
+            <button class="quiz-opt" onclick="answer(this,6,'D')">D. Church taxation</button>
+          </div>
+          <div class="quiz-feedback" id="qf6"></div>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">c. 521–597 AD</div>
+        <div class="event-title">St Columba and Iona</div>
+        <div class="event-desc">Irish monk Columba founds the great monastery of Iona (563 AD), the centre of Celtic Christianity in northern Britain. Iona missionaries convert the Picts and Northumbrian Anglo-Saxons.</div>
+        <div class="event-players"><span class="player-tag">St Columba</span></div>
+        <!-- Q7 -->
+        <div class="quiz-card" id="qc7">
+          <div class="quiz-meta">Question 7</div>
+          <div class="quiz-q">Which group helped spread Christianity in Scotland and northern England?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,7,'A')">A. Vikings</button>
+            <button class="quiz-opt" onclick="answer(this,7,'B')">B. Normans</button>
+            <button class="quiz-opt" onclick="answer(this,7,'C')">C. Celtic missionaries</button>
+            <button class="quiz-opt" onclick="answer(this,7,'D')">D. Romans</button>
+          </div>
+          <div class="quiz-feedback" id="qf7"></div>
+        </div>
+        <!-- Q8 -->
+        <div class="quiz-card" id="qc8">
+          <div class="quiz-meta">Question 8</div>
+          <div class="quiz-q">Who founded the monastery on Iona, a key centre of early Christianity?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,8,'A')">A. St Patrick</button>
+            <button class="quiz-opt" onclick="answer(this,8,'B')">B. St Columba</button>
+            <button class="quiz-opt" onclick="answer(this,8,'C')">C. St David</button>
+            <button class="quiz-opt" onclick="answer(this,8,'D')">D. St Andrew</button>
+          </div>
+          <div class="quiz-feedback" id="qf8"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+  <hr class="section-rule">
+
+  <!-- ══ ERA III ══ -->
+  <section class="era">
+    <div class="era-header">
+      <div class="era-ornament">⚜</div>
+      <span class="era-title">III. Medieval Church in Britain</span>
+      <span class="era-dates">1066–1530</span>
+    </div>
+    <div class="era-bg">
+      The Norman Conquest of 1066 transforms the English church almost overnight. French-speaking bishops replace Anglo-Saxon ones, vast cathedrals rise in stone, and the papacy's authority over England grows stronger than ever. This is the age of <strong>Christendom</strong> at its height — when the church owns perhaps a third of England's land, when cathedrals dominate every city skyline, and when pilgrimage, saints' cults, and the rhythm of the liturgical year shape every aspect of life. Yet it is also a period of growing tension: between king and pope, between clergy and people, and between the official church and underground reform movements like the Lollards who demand a Bible in plain English and an end to priestly privilege.
+    </div>
+    <div class="timeline">
+
+      <div class="event">
+        <div class="event-year">1066</div>
+        <div class="event-title">Norman Conquest Reshapes the Church</div>
+        <div class="event-desc">William the Conqueror's victory at Hastings brings Norman clergy, great Romanesque cathedrals, and strengthened ties with Rome.</div>
+        <div class="event-players"><span class="player-tag">William I</span><span class="player-tag">Archbishop Lanfranc</span></div>
+        <!-- Q9 -->
+        <div class="quiz-card" id="qc9">
+          <div class="quiz-meta">Question 9</div>
+          <div class="quiz-q">The Norman Conquest (1066) had what major effect on the English Church?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,9,'A')">A. Ended Christianity</button>
+            <button class="quiz-opt" onclick="answer(this,9,'B')">B. Strengthened ties with Rome</button>
+            <button class="quiz-opt" onclick="answer(this,9,'C')">C. Introduced Protestantism</button>
+            <button class="quiz-opt" onclick="answer(this,9,'D')">D. Removed bishops</button>
+          </div>
+          <div class="quiz-feedback" id="qf9"></div>
+        </div>
+      </div>
+
+      <div class="event major">
+        <div class="event-year">1170</div>
+        <div class="event-title">Murder of Thomas Becket</div>
+        <div class="event-desc">Archbishop Becket, locked in conflict with Henry II over clerical rights, is assassinated in Canterbury Cathedral. He is canonised within three years; Canterbury becomes a great pilgrimage site.</div>
+        <div class="event-players"><span class="player-tag">Thomas Becket</span><span class="player-tag">King Henry II</span></div>
+        <!-- Q10 -->
+        <div class="quiz-card" id="qc10">
+          <div class="quiz-meta">Question 10</div>
+          <div class="quiz-q">Who was the Archbishop of Canterbury murdered in 1170?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,10,'A')">A. Thomas Becket</button>
+            <button class="quiz-opt" onclick="answer(this,10,'B')">B. Anselm of Canterbury</button>
+            <button class="quiz-opt" onclick="answer(this,10,'C')">C. William Laud</button>
+            <button class="quiz-opt" onclick="answer(this,10,'D')">D. Thomas Cranmer</button>
+          </div>
+          <div class="quiz-feedback" id="qf10"></div>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">c. 1378–1384</div>
+        <div class="event-title">John Wycliffe and the Lollards</div>
+        <div class="event-desc">Oxford theologian Wycliffe challenges papal authority and oversees the first complete English Bible translation. His followers, the Lollards, anticipate the Reformation.</div>
+        <div class="event-players"><span class="player-tag">John Wycliffe</span></div>
+      </div>
+
+    </div>
+  </section>
+  <hr class="section-rule">
+
+  <!-- ══ ERA IV ══ -->
+  <section class="era">
+    <div class="era-header">
+      <div class="era-ornament">✠</div>
+      <span class="era-title">IV. The English Reformation</span>
+      <span class="era-dates">1530–1603</span>
+    </div>
+    <div class="era-bg">
+      The Reformation shatters the religious unity of medieval Europe — and England's break is uniquely political as well as theological. What begins as Henry VIII's matrimonial crisis becomes a wholesale restructuring of church, state, and society. Monasteries are dissolved, Latin gives way to English, and the Bible is placed in every parish church. Yet the English Reformation is never clean or complete: it lurches between Protestant and Catholic under successive monarchs, produces martyrs on both sides, and ultimately settles — under Elizabeth I — into the deliberately ambiguous <strong>Church of England</strong>, a church that tries to hold Catholic order and Protestant doctrine in creative tension. Scotland, meanwhile, takes a far more radical Calvinist path under John Knox.
+    </div>
+    <div class="timeline">
+
+      <div class="event major">
+        <div class="event-year">1534</div>
+        <div class="event-title">Act of Supremacy — Church of England Founded</div>
+        <div class="event-desc">Henry VIII's breach with Rome is sealed by Parliament. The king is declared Supreme Head of the Church of England, triggered by the Pope's refusal to annul his marriage to Catherine of Aragon.</div>
+        <div class="event-players"><span class="player-tag">Henry VIII</span><span class="player-tag">Thomas Cranmer</span><span class="player-tag">Thomas Cromwell</span></div>
+        <!-- Q11 -->
+        <div class="quiz-card" id="qc11">
+          <div class="quiz-meta">Question 11</div>
+          <div class="quiz-q">The English Reformation began under which monarch?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,11,'A')">A. Henry VIII</button>
+            <button class="quiz-opt" onclick="answer(this,11,'B')">B. Edward VI</button>
+            <button class="quiz-opt" onclick="answer(this,11,'C')">C. Mary I of England</button>
+            <button class="quiz-opt" onclick="answer(this,11,'D')">D. Elizabeth I</button>
+          </div>
+          <div class="quiz-feedback" id="qf11"></div>
+        </div>
+        <!-- Q12 -->
+        <div class="quiz-card" id="qc12">
+          <div class="quiz-meta">Question 12</div>
+          <div class="quiz-q">What was a key reason for Henry VIII's break with Rome?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,12,'A')">A. Doctrinal disagreement only</button>
+            <button class="quiz-opt" onclick="answer(this,12,'B')">B. Desire for monastic reform</button>
+            <button class="quiz-opt" onclick="answer(this,12,'C')">C. Refusal of annulment by the Pope</button>
+            <button class="quiz-opt" onclick="answer(this,12,'D')">D. Pressure from Parliament</button>
+          </div>
+          <div class="quiz-feedback" id="qf12"></div>
+        </div>
+        <!-- Q13 -->
+        <div class="quiz-card" id="qc13">
+          <div class="quiz-meta">Question 13</div>
+          <div class="quiz-q">Which document established the monarch as head of the Church of England?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,13,'A')">A. Magna Carta</button>
+            <button class="quiz-opt" onclick="answer(this,13,'B')">B. Act of Supremacy</button>
+            <button class="quiz-opt" onclick="answer(this,13,'C')">C. Bill of Rights</button>
+            <button class="quiz-opt" onclick="answer(this,13,'D')">D. Book of Common Prayer</button>
+          </div>
+          <div class="quiz-feedback" id="qf13"></div>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">1549</div>
+        <div class="event-title">First Book of Common Prayer</div>
+        <div class="event-desc">Archbishop Cranmer produces the first vernacular liturgy for the Church of England — a masterly prose work that shapes English religious language for centuries.</div>
+        <div class="event-players"><span class="player-tag">Thomas Cranmer</span></div>
+        <!-- Q14 -->
+        <div class="quiz-card" id="qc14">
+          <div class="quiz-meta">Question 14</div>
+          <div class="quiz-q">Who helped shape Protestant theology in England during the Reformation?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,14,'A')">A. Thomas Cranmer</button>
+            <button class="quiz-opt" onclick="answer(this,14,'B')">B. John Wycliffe</button>
+            <button class="quiz-opt" onclick="answer(this,14,'C')">C. Bede</button>
+            <button class="quiz-opt" onclick="answer(this,14,'D')">D. Anselm of Canterbury</button>
+          </div>
+          <div class="quiz-feedback" id="qf14"></div>
+        </div>
+      </div>
+
+      <div class="event major">
+        <div class="event-year">1558–1603</div>
+        <div class="event-title">Elizabethan Settlement</div>
+        <div class="event-desc">Elizabeth I steers a "middle way" between Catholic and Calvinist extremes. The Acts of Supremacy and Uniformity (1559) re-establish a Protestant Church of England; the Thirty-Nine Articles (1563) define Anglican doctrine.</div>
+        <div class="event-players"><span class="player-tag">Elizabeth I</span><span class="player-tag">Archbishop Matthew Parker</span></div>
+      </div>
+
+    </div>
+  </section>
+  <hr class="section-rule">
+
+  <!-- ══ ERA V ══ -->
+  <section class="era">
+    <div class="era-header">
+      <div class="era-ornament">✶</div>
+      <span class="era-title">V. Evangelical Revival & Missions</span>
+      <span class="era-dates">1730–1850</span>
+    </div>
+    <div class="era-bg">
+      By the early 18th century the Church of England has become comfortable and institutional — too comfortable, critics argue, to reach the new industrial working classes flooding into Britain's rapidly growing towns. Into this gap steps the Evangelical Revival, a movement of passionate preaching, personal conversion, and moral reform. <strong>John Wesley</strong> travels over 250,000 miles on horseback, preaching to miners, weavers, and factory workers who have no place in polite church society. The energy released reshapes not only religion but politics and culture: evangelicals lead the campaigns against slavery, for prison reform, and for overseas mission that take the gospel across the British Empire. It is one of the most consequential religious movements in British history.
+    </div>
+    <div class="timeline">
+
+      <div class="event major">
+        <div class="event-year">1738–1791</div>
+        <div class="event-title">John Wesley and Methodism</div>
+        <div class="event-desc">Wesley's 1738 conversion launches open-air preaching and disciplined "class meetings." With George Whitefield, Methodism sweeps the industrial poor and eventually becomes a global denomination.</div>
+        <div class="event-players"><span class="player-tag">John Wesley</span><span class="player-tag">Charles Wesley</span><span class="player-tag">George Whitefield</span></div>
+        <!-- Q15 -->
+        <div class="quiz-card" id="qc15">
+          <div class="quiz-meta">Question 15</div>
+          <div class="quiz-q">The Methodist movement in the 18th century was led by:</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,15,'A')">A. John Wesley</button>
+            <button class="quiz-opt" onclick="answer(this,15,'B')">B. George Fox</button>
+            <button class="quiz-opt" onclick="answer(this,15,'C')">C. Charles I</button>
+            <button class="quiz-opt" onclick="answer(this,15,'D')">D. William Wilberforce</button>
+          </div>
+          <div class="quiz-feedback" id="qf15"></div>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">1780s–1830s</div>
+        <div class="event-title">Clapham Sect — Social Reform</div>
+        <div class="event-desc">Evangelical Anglicans including Wilberforce work for abolition of the slave trade (1807) and slavery itself (1833), prison reform, Sunday schools, and overseas mission.</div>
+        <div class="event-players"><span class="player-tag">William Wilberforce</span><span class="player-tag">Hannah More</span></div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">1792</div>
+        <div class="event-title">William Carey — Modern Missionary Movement</div>
+        <div class="event-desc">Baptist minister William Carey launches the Baptist Missionary Society. He sails for India in 1793, translating the Bible into dozens of languages and founding the modern Protestant missionary movement.</div>
+        <div class="event-players"><span class="player-tag">William Carey</span></div>
+      </div>
+
+    </div>
+  </section>
+  <hr class="section-rule">
+
+  <!-- ══ ERA VI ══ -->
+  <section class="era">
+    <div class="era-header">
+      <div class="era-ornament">❧</div>
+      <span class="era-title">VI. Victorian Faith to the Modern Era</span>
+      <span class="era-dates">1833–present</span>
+    </div>
+    <div class="era-bg">
+      The Victorian and modern periods bring Christianity face to face with entirely new challenges: Darwin's theory of evolution, the rise of biblical criticism, two world wars, and the steady drift away from church attendance across the 20th century. Yet this era also sees remarkable creativity — the Oxford Movement recovers ancient liturgy and beauty, the Salvation Army reaches the desperately poor, and apologists like C. S. Lewis give faith a compelling intellectual voice for a sceptical age. In recent decades the church has navigated seismic debates over gender and sexuality, while charismatic renewal and the Alpha Course bring new life to many congregations. Britain today is both <strong>more secular and more religiously diverse</strong> than at any point in its history — yet the Christian story continues to shape its culture, institutions, and public life in ways both visible and invisible.
+    </div>
+    <div class="timeline">
+
+      <div class="event major">
+        <div class="event-year">1833–1845</div>
+        <div class="event-title">Oxford Movement — Anglo-Catholicism</div>
+        <div class="event-desc">Newman, Keble, and Pusey recover Catholic doctrine and liturgy within the Church of England. Newman's conversion to Rome in 1845 shocks the nation; he is canonised in 2019.</div>
+        <div class="event-players"><span class="player-tag">John Henry Newman</span><span class="player-tag">John Keble</span><span class="player-tag">Edward Pusey</span></div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">1865</div>
+        <div class="event-title">William Booth Founds the Salvation Army</div>
+        <div class="event-desc">Methodist preacher William Booth establishes a mission to serve the urban poor with evangelical preaching and social care. It spreads worldwide and transforms practical Christian charity.</div>
+        <div class="event-players"><span class="player-tag">William Booth</span><span class="player-tag">Catherine Booth</span></div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">1942–1960s</div>
+        <div class="event-title">C. S. Lewis — Defender of the Faith</div>
+        <div class="event-desc">Oxford don Lewis broadcasts wartime talks that become <em>Mere Christianity</em>, and writes <em>Narnia</em> and <em>The Screwtape Letters</em> — becoming the 20th century's most widely read Christian apologist.</div>
+        <div class="event-players"><span class="player-tag">C. S. Lewis</span></div>
+      </div>
+
+      <div class="event">
+        <div class="event-year">1994</div>
+        <div class="event-title">Women's Ordination in the Church of England</div>
+        <div class="event-desc">The Church of England ordains its first women priests. Women bishops follow in 2014; the first female bishop is consecrated in 2015.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span class="footer-cross">✝</span>
+    <em>"All shall be well, and all shall be well, and all manner of things shall be well."</em><br>
+    — Julian of Norwich, <em>Revelations of Divine Love</em>, c. 1393
+  </footer>
+</div>
+
+<script>
+  // correct answers map: question number → correct option letter
+  const answers = {
+    1:'B', 2:'B', 3:'B', 4:'A', 5:'B',
+    6:'C', 7:'C', 8:'B', 9:'B', 10:'A',
+    11:'A', 12:'C', 13:'B', 14:'A', 15:'A'
+  };
+
+  const explanations = {
+    1: "Christianity reached Britain during the Roman occupation, likely from the 1st–2nd century AD.",
+    2: "St Alban, a Roman soldier turned Christian, was martyred c. 208 AD and is Britain's proto-martyr.",
+    3: "Constantine the Great (born in York) issued the Edict of Milan in 313 AD, legalising Christianity.",
+    4: "Pope Gregory I ('the Great') sent Augustine to England in 597 AD.",
+    5: "King Æthelberht of Kent was converted following Augustine's arrival and became the first Christian Anglo-Saxon king.",
+    6: "The Synod of Whitby (664 AD) resolved the dispute over the correct date for celebrating Easter.",
+    7: "Celtic missionaries from Iona and Ireland were the primary agents spreading Christianity through Scotland and northern England.",
+    8: "St Columba founded the monastery on Iona in 563 AD, making it the centre of Celtic Christianity.",
+    9: "The Norman Conquest strengthened ties between the English Church and Rome, replacing Anglo-Saxon bishops with Norman ones.",
+    10: "Thomas Becket, Archbishop of Canterbury, was murdered in the cathedral in 1170 after conflict with Henry II.",
+    11: "The English Reformation began under Henry VIII, who broke with Rome in 1534.",
+    12: "The immediate cause of Henry's break with Rome was the Pope's refusal to annul his marriage to Catherine of Aragon.",
+    13: "The Act of Supremacy (1534) established the monarch as Supreme Head of the Church of England.",
+    14: "Thomas Cranmer, as Archbishop of Canterbury, was the key architect of Protestant theology and the Book of Common Prayer.",
+    15: "John Wesley, along with his brother Charles and George Whitefield, led the Methodist revival in the 18th century."
+  };
+
+  let score = 0;
+  let answered = 0;
+  const total = 15;
+
+  function answer(btn, qNum, chosen) {
+    const card = document.getElementById('qc' + qNum);
+    if (card.classList.contains('answered-correct') || card.classList.contains('answered-wrong')) return;
+
+    const correct = answers[qNum];
+    const allBtns = card.querySelectorAll('.quiz-opt');
+    const feedback = document.getElementById('qf' + qNum);
+
+    allBtns.forEach(b => {
+      b.disabled = true;
+      const letter = b.textContent.trim()[0];
+      if (letter === correct) b.classList.add('correct');
+    });
+
+    answered++;
+
+    if (chosen === correct) {
+      score++;
+      card.classList.add('answered-correct');
+      btn.classList.add('correct');
+      feedback.textContent = '✓ Correct! ' + explanations[qNum];
+      feedback.className = 'quiz-feedback show ok';
+    } else {
+      card.classList.add('answered-wrong');
+      btn.classList.add('wrong');
+      feedback.textContent = '✗ Not quite. ' + explanations[qNum];
+      feedback.className = 'quiz-feedback show no';
+    }
+
+    updateScore();
+  }
+
+  function updateScore() {
+    document.getElementById('scoreNum').textContent = score;
+    document.getElementById('answeredNum').textContent = answered;
+    document.getElementById('progressFill').style.width = ((answered / total) * 100) + '%';
+  }
+</script>
+</body>
+</html>
